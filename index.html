@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101113">
+<title>Sound Slicer Studio</title>
+<link rel="stylesheet" href="studio.css">
+<script src="studio.js" type="module"></script>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><div class="brand-icon" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><strong>Sound<span>Slicer</span></strong><span class="edition">STUDIO</span></div>
+  <div class="top-actions"><button id="openImport">＋ <span>Import audio</span></button><button id="export" class="primary">↓ <span>Export WAV</span></button></div>
+</header>
+<main class="workspace">
+  <aside class="sidebar">
+    <div class="side-title">Track library</div>
+    <label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Find a track" aria-label="Find a track"></label>
+    <div class="caps library-heading">DEMO TRACKS</div>
+    <div id="library"></div>
+    <button id="sideImport" class="add-track">＋ &nbsp; Add your own audio</button>
+    <div class="shortcut"><kbd>Space</kbd> Play / pause</div>
+  </aside>
+  <section class="editor">
+    <div class="track-head">
+      <div id="album" class="cover purple" aria-hidden="true"></div>
+      <div class="track-meta"><div class="caps eyebrow">CURRENT TRACK</div><h1 id="title">After Hours</h1><div id="subtitle" class="secondary"></div></div>
+      <button id="original" title="Compare the source mix with your edits" aria-pressed="false">◉ <span>Original</span></button>
+    </div>
+    <section class="timeline" aria-label="Track timeline">
+      <div class="section-head"><h2>Timeline</h2><div class="timeline-actions"><button id="trim" aria-pressed="false">✂︎ <span>Trim</span></button><button id="loop" aria-pressed="false">⟳ <span>Loop</span></button></div></div>
+      <div id="waveArea" class="wave-area">
+        <canvas id="wave" aria-hidden="true"></canvas><div id="region"></div><div id="playhead"></div>
+        <input id="seek" type="range" min="0" step=".01" value="0" aria-label="Playback position">
+      </div>
+      <div class="ticks" id="ticks"></div>
+      <div id="trimControls" class="trim-controls" hidden>
+        <label>Start <input id="start" type="number" min="0" step=".01"> s</label>
+        <label>End <input id="end" type="number" min="0" step=".01"> s</label>
+        <button id="resetTrim">Reset trim</button>
+      </div>
+    </section>
+      <div id="splitControls" hidden><button id="split" class="primary">✦ Separate stems</button><button id="quickSplit">Quick split</button><button id="cancelSplit" hidden>Cancel</button><progress id="splitProgress" max="1" hidden></progress></div>
+      <div id="status" role="status"></div>
+    <section class="arrangement" aria-label="Arrangement">
+      <div class="section-head">
+        <div><h2>Arrangement</h2><p class="secondary">Drag clips to move them. Drag the edges to trim.</p></div>
+        <div class="arrange-actions"><button id="stretchMode" aria-pressed="false" title="Drag the right edge to change speed and length">Stretch mode</button><button id="resetArrangement">Reset clips</button></div>
+      </div>
+      <div id="clipTimeline" class="clip-timeline">
+        <div class="clip-ruler"><span>Tracks</span><div id="clipTicks" class="ticks"></div></div>
+        <div id="clipLanes"></div>
+        <div class="marker-inset" aria-hidden="true"><div id="clipMarker"></div></div>
+      </div>
+      <div id="clipInspector" class="clip-inspector" hidden>
+        <div class="section-head"><h3 id="clipTitle"></h3><div class="arrange-actions">
+          <button id="featureClip" aria-pressed="false" title="Lower other clips while this one overlaps">Bring forward</button><button id="splitClip">Split at playhead</button><button id="duplicateClip">Duplicate</button><button id="deleteClip">Delete</button>
+        </div></div>
+        <div class="clip-fields">
+          <label>Start <span><input id="clipAt" type="number" min="0" step=".1"> s</span></label>
+          <label>Source in <span><input id="clipOffset" type="number" min="0" step=".1"> s</span></label>
+          <label>Source length <span><input id="clipLength" type="number" min=".03" step=".01"> s</span></label>
+          <label>Stretch <span><input id="clipStretch" type="number" min=".25" max="4" step=".05"> ×</span></label>
+          <label>Clip volume <span><input id="clipGain" type="number" min="0" max="200" step="5"> %</span></label>
+          <label>Fade in <span><input id="clipFadeIn" type="number" min="0" step=".1"> s</span></label>
+          <label>Fade out <span><input id="clipFadeOut" type="number" min="0" step=".1"> s</span></label>
+        </div>
+      </div>
+    </section>
+    <section class="mixer" aria-label="Stem mixer">
+      <div class="section-head"><div><h2>Stem mixer</h2><p id="stemHint" class="secondary">Solo a part or blend it back into the mix.</p></div><button id="resetMix">↺ <span>Reset mix</span></button></div>
+      <div id="stems"></div>
+    </section>
+  </section>
+</main>
+<footer class="transport">
+  <div class="clock"><strong id="elapsed">0:00</strong><span> / </span><span id="duration">0:00</span></div>
+  <div class="playback"><button id="rewind" aria-label="Back to start" title="Back to start">|◀︎</button><button id="play" class="play" aria-label="Play">▶︎</button><button id="forward" aria-label="Forward five seconds" title="Forward five seconds">+5</button></div>
+  <div class="master"><label class="speed"><span class="sr-only">Speed</span><select id="speed"><option value=".5">0.5×</option><option value=".75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label><label class="master-slider"><span aria-hidden="true">◖))</span><input id="volume" type="range" min="0" max="1" step=".01" value=".8" aria-label="Master volume"></label></div>
+</footer>
+<dialog id="importDialog">
+  <div class="section-head"><h2>Import audio</h2><button id="closeImport" aria-label="Close import">×</button></div>
+  <button id="drop" class="drop"><strong>Choose or drop an audio file</strong><span>MP3, WAV, M4A, FLAC, or OGG</span></button>
+  <input id="file" type="file" accept="audio/*,.mp3,.wav,.flac,.ogg,.m4a,.aac" hidden>
+  <form id="linkForm"><label for="url">Or paste a direct audio link</label><div class="link-row"><input id="url" type="url" placeholder="https://…/song.mp3" required><button id="loadLink" class="primary">Load</button></div></form>
+  <p class="secondary">Use a link that points to an audio file. Spotify and SoundCloud track pages aren't supported.</p>
+  <p id="importStatus" role="status"></p>
+</dialog>
+</body>
+</html>
